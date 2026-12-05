@@ -3,7 +3,7 @@
   "hooks": {
     "afterFileEdit": [
       {
-        "command": ".cursor/hooks/php-quality.sh",
+        "command": ".cursor/hooks/go-quality.sh",
         "timeout": 120
       }
     ]

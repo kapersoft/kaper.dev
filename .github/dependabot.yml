@@ -13,7 +13,7 @@ updates:
       time: "02:00"
       timezone: "Europe/Amsterdam"
 
-  - package-ecosystem: "composer"
+  - package-ecosystem: "gomod"
     directory: "/"
     schedule:
       interval: "daily"
