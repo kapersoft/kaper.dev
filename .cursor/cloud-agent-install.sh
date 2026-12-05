@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-composer install --no-interaction
+if [[ -d "$HOME/.cargo/bin" ]]; then
+  export PATH="$HOME/.cargo/bin:$PATH"
+fi
 
 if [[ ! -f .env ]]; then
   cp .env.example .env
-  php artisan key:generate --no-interaction
 fi
 
-if [[ ! -f database/database.sqlite ]]; then
-  touch database/database.sqlite
-fi
-
-php artisan migrate --no-interaction
+cargo build --all-targets

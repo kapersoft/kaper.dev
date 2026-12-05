@@ -1,27 +1,30 @@
 # [kaper.dev](https://kaper.dev)
 
-Personal profile site for [Jan Willem Kaper](https://github.com/kapersoft), built with Laravel.
+Personal profile site for [Jan Willem Kaper](https://github.com/kapersoft), built with [Laravel for Rust](https://github.com/laravel/rust).
 
 ## Customization
 
-Profile content, links, and skill tags live in `config/profile.php`.
+Profile content and links live in `src/config/profile.rs`.
 
 Replace `public/images/headshot.jpg` with your own photo.
 
 ## Development
 
+Requires Rust 1.99+ (Edition 2024).
+
 ```bash
-composer install
 cp .env.example .env
-php artisan key:generate
+cargo run
 ```
 
-Locally, the site runs on [Laravel Herd](https://herd.laravel.com/) at [https://kaper.dev.test](https://kaper.dev.test).
+The server listens on `http://127.0.0.1:8000` by default (configurable via `SERVER_HOST` and `SERVER_PORT`).
 
-## Testing
+## Testing & Quality
 
 ```bash
-php artisan test
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 ## Security
