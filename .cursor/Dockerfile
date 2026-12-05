@@ -2,31 +2,26 @@ FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+ARG GO_VERSION=1.27.4
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
+    gcc \
     git \
-    gnupg \
     jq \
+    libc6-dev \
     openssh-server \
-    software-properties-common \
     sudo \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN add-apt-repository -y ppa:ondrej/php \
-    && apt-get update && apt-get install -y --no-install-recommends \
-    php8.5-bcmath \
-    php8.5-cli \
-    php8.5-curl \
-    php8.5-intl \
-    php8.5-mbstring \
-    php8.5-mysql \
-    php8.5-sqlite3 \
-    php8.5-xml \
-    php8.5-zip \
-    && rm -rf /var/lib/apt/lists/*
+RUN ARCH="$(dpkg --print-architecture)" \
+    && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o /tmp/go.tar.gz \
+    && rm -rf /usr/local/go \
+    && tar -C /usr/local -xzf /tmp/go.tar.gz \
+    && rm -f /tmp/go.tar.gz
 
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+ENV PATH="/usr/local/go/bin:${PATH}"
 
 WORKDIR /home/ubuntu

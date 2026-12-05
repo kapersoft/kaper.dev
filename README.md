@@ -1,27 +1,35 @@
 # [kaper.dev](https://kaper.dev)
 
-Personal profile site for [Jan Willem Kaper](https://github.com/kapersoft), built with Laravel.
+Personal profile site for [Jan Willem Kaper](https://github.com/kapersoft), built with [Laravel for Go](https://laravel.com/go).
 
 ## Customization
 
-Profile content, links, and skill tags live in `config/profile.php`.
+Profile content, roles, and links live in `handlers/profile/data.go`.
 
 Replace `public/images/headshot.jpg` with your own photo.
 
 ## Development
 
+Requires Go 1.27 or later.
+
 ```bash
-composer install
 cp .env.example .env
-php artisan key:generate
+go run .
 ```
 
-Locally, the site runs on [Laravel Herd](https://herd.laravel.com/) at [https://kaper.dev.test](https://kaper.dev.test).
+The server listens on `http://127.0.0.1:8000` by default.
+
+## Building for Production
+
+```bash
+go build -o app .
+./app
+```
 
 ## Testing
 
 ```bash
-php artisan test
+go test -race ./...
 ```
 
 ## Security

@@ -1,180 +1,64 @@
-<laravel-boost-guidelines>
-=== foundation rules ===
+# Laravel for Go Application (kaper.dev)
 
-# Laravel Boost Guidelines
+This is a single-page, stateless personal profile site built with [Laravel for Go](https://laravel.com/go) (`go.laravel.com`).
 
-The Laravel Boost guidelines are specifically curated by Laravel maintainers for this application. These guidelines should be followed closely to ensure the best experience when building Laravel applications.
+## Project Layout
 
-## Foundational Context
+- `main.go` — Application entry point calling `laravel.Run(bootstrap.Options())`.
+- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, edge cache middleware, stateless web middleware configuration, embedded views, and services.
+- `routes/web.go` — HTTP route definitions (`GET /` → `profile.Show` and `404` fallback).
+- `handlers/profile/` — Profile handler (`profile.go`) and typed profile content (`data.go`).
+- `services/services.go` — Edge cache configuration read from `EDGE_CACHE_MAX_AGE` / `EDGE_CACHE_S_MAXAGE` and exposed via `services.From(ctx)`.
+- `resources/` — Embedded Go `html/template` views (`resources/views/profile.html` and `resources/views/partials/link-icon.html`).
+- `public/` — Static assets served automatically by Laravel (`favicon.ico`, `robots.txt`, `images/headshot.jpg`).
+- `tests/` — Feature tests (`tests/feature/`) using `tests.New(t)` from `tests/tests.go`.
 
-This application is a Laravel application and its main Laravel ecosystems package & versions are below. You are an expert with them all. Ensure you abide by these specific packages & versions.
+## Commands
 
-- php - 8.5
-- laravel/framework (LARAVEL) - v13
-- laravel/prompts (PROMPTS) - v0
-- laravel/boost (BOOST) - v2
-- laravel/mcp (MCP) - v0
-- laravel/pint (PINT) - v1
-- pestphp/pest (PEST) - v4
-- phpunit/phpunit (PHPUNIT) - v12
-- rector/rector (RECTOR) - v2
-
-## Skills Activation
-
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
+- Run tests: `go test -race -count=1 ./...`
+- Run app commands: `laravel <command>` (e.g. `laravel route:list`), or `go run . <command>`
+- Vet Go: `go vet ./...`
+- Format Go: `gofmt -w .`
+- Build binary: `go build -o app .`
 
 ## Conventions
 
-- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
-- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
-- Check for existing components to reuse before writing a new one.
+- Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel PHP or other Go frameworks—use `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` to locate and read the exact Markdown docs for the installed `go.laravel.com` version.
+- Check sibling files before adding new code and match the application's existing patterns.
+- Write expressive, direct, idiomatic Go. Keep handlers lean and avoid speculative abstractions. Use comments sparingly—only for a non-obvious *why*.
+- Keep tests straightforward and focused on observable HTTP behavior using `tests.New(t)`.
 
-## Verification Scripts
+## Skills
 
-- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+Load the relevant skill under `.agents/skills/` when working on these areas:
 
-## Application Structure & Architecture
-
-- Stick to existing directory structure; don't create new base folders without approval.
-- Do not change the application's dependencies without approval.
-
-## Frontend Bundling
-
-- If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`, `npm run dev`, or `composer run dev`. Ask them.
-
-## Documentation Files
-
-- You must only create documentation files if explicitly requested by the user.
-
-## Replies
-
-- Be concise in your explanations - focus on what's important rather than explaining obvious details.
-
-=== boost rules ===
-
-# Laravel Boost
-
-## Tools
-
-- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
-- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
-- Use `database-schema` to inspect table structure before writing migrations or models.
-- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
-- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
-
-## Searching Documentation (IMPORTANT)
-
-- Always use `search-docs` before making code changes. Do not skip this step. It returns version-specific docs based on installed packages automatically.
-- Pass a `packages` array to scope results when you know which packages are relevant.
-- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
-- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
-
-### Search Syntax
-
-1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
-2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
-3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
-4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
-
-## Artisan
-
-- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
-- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
-- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
-
-## Tinker
-
-- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
-- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
-  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
-
-=== php rules ===
-
-# PHP
-
-- Always use curly braces for control structures, even for single-line bodies.
-- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
-- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
-- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
-- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
-- Use array shape type definitions in PHPDoc blocks.
-
-=== deployments rules ===
-
-# Deployment
-
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-
-=== laravel/core rules ===
-
-# Do Things the Laravel Way
-
-- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
-- If you're creating a generic PHP class, use `php artisan make:class`.
-- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
-
-### Model Creation
-
-- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
-
-## APIs & Eloquent Resources
-
-- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
-
-## URL Generation
-
-- When generating links to other pages, prefer named routes and the `route()` function.
-
-## Testing
-
-- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
-- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
-- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
-
-## Vite Error
-
-- If you receive an "Illuminate\Foundation\ViteException: Unable to locate file in Vite manifest" error, you can run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
-
-=== pint/core rules ===
-
-# Laravel Pint Code Formatter
-
-- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
-- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
-
-=== pest/core rules ===
-
-## Pest
-
-- This project uses Pest for testing. Create tests: `php artisan make:test --pest {name}`.
-- The `{name}` argument should not include the test suite directory. Use `php artisan make:test --pest SomeFeatureTest` instead of `php artisan make:test --pest Feature/SomeFeatureTest`.
-- Run tests: `php artisan test --compact` or filter: `php artisan test --compact --filter=testName`.
-- Do NOT delete tests without approval.
-
-</laravel-boost-guidelines>
+- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, and Go style.
+- `testing-laravel-go-apps` — Writing HTTP feature tests with `laraveltest`.
+- `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from `docs/upgrade.md`.
 
 ## Cursor Cloud specific instructions
 
-This is a single-page, **stateless** Laravel personal profile site (kaper.dev). The only meaningful route is `GET /` (`ProfileController` → `resources/views/profile.blade.php`), plus the `/up` health endpoint. Profile content (name, roles, links, headshot) lives in `config/profile.php`; the page is fully server-rendered Blade with inline CSS.
+This is a single-page, **stateless** Laravel for Go personal profile site (kaper.dev). The only meaningful route is `GET /` (`handlers/profile.Show` → `resources/views/profile.html`), plus the built-in `/up` health endpoint and static files under `public/`. Profile content (name, roles, links, headshot) lives in `handlers/profile/data.go`; the page is fully server-rendered with Go `html/template` and inline CSS.
 
 ### Runtime notes
 
-- **No Node.js / npm / Vite.** All styling is inline in the Blade view; there is no asset build step.
-- **No database, Redis, or queue worker at runtime.** Session/CSRF/cookie middleware are intentionally removed in `bootstrap/app.php` so responses are edge-cacheable, and no route touches the DB. `.env` defaults reference SQLite/Redis but nothing uses them for normal development. There are no migrations.
-- `APP_KEY` must be set (`php artisan key:generate`) — the update script handles this if `.env` exists.
+- **No Node.js / npm / Vite.** All styling is inline in `resources/views/profile.html`; there is no asset build step.
+- **No database, Redis, or queue worker at runtime.** Cookie encryption, session, and CSRF middleware are intentionally removed in `bootstrap/app.go` so responses set no `Set-Cookie` and are edge-cacheable.
+- Views are embedded into the compiled binary via `resources/resources.go` (`//go:embed views`) and reloaded from disk automatically when `APP_DEBUG=true`.
 
 ### Running the app
 
 ```bash
-php artisan serve --host=0.0.0.0 --port=8000
+SERVER_HOST=0.0.0.0 SERVER_PORT=8000 go run .
 ```
 
-`GET /` renders the profile page and returns edge cache headers (`Cache-Control: public, max-age, s-maxage` + `ETag`); these are asserted by the tests, so don't be surprised that responses set no `Set-Cookie`.
+`GET /` renders the profile page and returns edge cache headers (`Cache-Control: public, max-age=..., s-maxage=...` + `ETag`); these are asserted by `tests/feature/profile_test.go`.
 
 ### Lint, analysis, and tests
 
 | Command | Purpose |
 |---|---|
-| `vendor/bin/pint --test` | Code style |
-| `composer analyse` | PHPStan (larastan) |
-| `php artisan test --compact` | Pest feature tests |
+| `gofmt -l .` | Formatting check |
+| `go vet ./...` | Static analysis |
+| `go test -race -count=1 ./...` | Feature tests |
+| `go build -o app .` | Production binary build |
